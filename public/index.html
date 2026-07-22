@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Futbol UZ — Liga jadvallari va Jonli Natijalar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D1420;
+    --bg-soft: #101929;
+    --card: #182233;
+    --card-hover: #1E2A3E;
+    --border: #253147;
+    --border-soft: #1B2536;
+    --text-primary: #F2F5F8;
+    --text-secondary: #94A3B8;
+    --text-tertiary: #57667A;
+    --accent: #FFB020;
+    --accent-dark: #C98A17;
+    --accent-soft: rgba(255,176,32,0.14);
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45,212,191,0.14);
+    --red: #FF5C6C;
+    --red-soft: rgba(255,92,108,0.14);
+    --green: #10B981;
+    --green-soft: rgba(16,185,129,0.14);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --ease: cubic-bezier(.32,.72,0,1);
+    --apple-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  #app {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 40px;
+    position: relative;
+    background: var(--bg);
+    box-shadow: 0 0 50px rgba(0,0,0,0.5);
+  }
+
+  ::-webkit-scrollbar { display: none; }
+  * { scrollbar-width: none; }
+
+  /* ================= TICKER BAR (JONLI LENTA) ================= */
+  .ticker-bar {
+    background: linear-gradient(180deg, #070B12, #0D1420);
+    border-bottom: 1px solid var(--border-soft);
+    overflow: hidden;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+  }
+  .ticker-bar::before {
+    content: "JONLI";
+    position: relative;
+    z-index: 5;
+    background: var(--red);
+    color: #FFFFFF;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 0 14px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    box-shadow: 4px 0 12px rgba(255,92,108,0.4);
+  }
+  .ticker-wrap {
+    overflow: hidden;
+    width: 100%;
+    white-space: nowrap;
+    position: relative;
+  }
+  .ticker-track {
+    display: inline-flex;
+    white-space: nowrap;
+    will-change: transform;
+    animation: ticker-scroll 40s linear infinite;
+  }
+  .ticker-track:hover {
+    animation-play-state: paused;
+  }
+  .ticker-item {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .ticker-team-btn {
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .ticker-team-btn:hover {
+    color: var(--accent);
+    background: rgba(255,176,32,0.12);
+    transform: translateY(-1px);
+  }
+  .ticker-score {
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(255,176,32,0.1);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,176,32,0.2);
+  }
+  @keyframes ticker-scroll {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    display: inline-block;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,92,108,0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(255,92,108,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,92,108,0); }
+  }
+
+  /* ================= HEADER & SEARCH ================= */
+  .app-header {
+    padding: 20px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-header-titles h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-header h1 .mark { color: var(--accent); }
+  .app-header .sub {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .search-box-wrap {
+    position: relative;
+    padding: 0 16px 12px;
+    z-index: 20;
+  }
+  .search-input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-input-container input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px 11px 40px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.25s var(--apple-ease), box-shadow 0.25s var(--apple-ease), background 0.25s ease;
+  }
+  .search-input-container input:focus {
+    background: var(--bg-soft);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    color: var(--text-tertiary);
+    font-size: 15px;
+    pointer-events: none;
+    transition: color 0.2s ease;
+  }
+  .search-input-container input:focus + .search-icon {
+    color: var(--accent);
+  }
+  .search-dropdown {
+    position: absolute;
+    top: calc(100% - 6px);
+    left: 16px;
+    right: 16px;
+    background: #121C2D;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    max-height: 320px;
+    overflow-y: auto;
+    z-index: 100;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.65);
+    display: none;
+    backdrop-filter: blur(10px);
+  }
+  .search-dropdown.active { display: block; animation: dropdownFade 0.2s var(--apple-ease); }
+  @keyframes dropdownFade {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .search-item {
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 13px;
+    transition: background 0.15s ease;
+  }
+  .search-item:last-child { border-bottom: none; }
+  .search-item:hover { background: var(--card-hover); }
+  .search-item-left { display: flex; align-items: center; gap: 10px; }
+  .search-item .history-icon { color: var(--text-tertiary); font-size: 13px; }
+  .search-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--border);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  /* ================= FAVORITES & NOTIFICATIONS SLIDER ================= */
+  .fav-slider-container {
+    padding: 0 16px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+  }
+  .slider-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .slider-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fav-slider {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+  }
+  .fav-card {
+    min-width: 240px;
+    background: linear-gradient(145deg, var(--card), var(--bg-soft));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    scroll-snap-align: start;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .fav-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .fav-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .fav-card-teams {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fav-team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .fav-team-info { display: flex; align-items: center; gap: 8px; }
+
+  /* ================= BUTTONS & ANIMATIONS (APPLE STYLE) ================= */
+  .action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    color: var(--text-tertiary);
+    opacity: 0.35;
+    transition: opacity 0.25s var(--apple-ease), transform 0.25s var(--apple-ease), color 0.25s var(--apple-ease);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  @media (hover: hover) {
+    tr:hover .action-btn, .search-item:hover .action-btn { opacity: 0.85; }
+  }
+  @media (hover: none) {
+    .action-btn { opacity: 1; }
+  }
+  .action-btn:hover { opacity: 1; transform: scale(1.15); }
+  .action-btn.active { opacity: 1; color: var(--accent); }
+  .action-btn.bell.active { color: var(--teal); }
+
+  /* Star & Bell Keyframes */
+  .action-btn.star.anim-star { animation: starPop 0.48s var(--apple-ease); }
+  @keyframes starPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.5) rotate(18deg); filter: drop-shadow(0 0 10px var(--accent)); }
+    70% { transform: scale(0.9) rotate(-8deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .action-btn.bell.anim-bell { animation: bellRingtone 0.52s var(--apple-ease); }
+  @keyframes bellRingtone {
+    0% { transform: rotate(0) scale(1); }
+    20% { transform: rotate(28deg) scale(1.3); filter: drop-shadow(0 0 8px var(--teal)); }
+    40% { transform: rotate(-24deg) scale(1.2); }
+    60% { transform: rotate(18deg) scale(1.1); }
+    80% { transform: rotate(-10deg) scale(1.05); }
+    100% { transform: rotate(0) scale(1); }
+  }
+
+  /* ================= LEAGUE SELECTOR ================= */
+  .league-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 16px 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .league-chip {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .22s var(--ease), border-color .22s var(--ease), color .22s var(--ease), transform .18s var(--ease);
+  }
+  .league-chip:hover {
+    background: var(--card-hover);
+    color: var(--text-primary);
+  }
+  .league-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+    transform: scale(1.02);
+  }
+
+  /* ================= TABS ================= */
+  .tab-bar {
+    display: flex;
+    margin: 12px 16px 0;
+    border-bottom: 1px solid var(--border-soft);
+    gap: 4px;
+    position: relative;
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 12px 4px 13px;
+    cursor: pointer;
+    position: relative;
+    transition: color .2s ease;
+  }
+  .tab-btn.active { color: var(--text-primary); }
+  .tab-indicator {
+    position: absolute;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    transition: transform .34s var(--ease), width .34s var(--ease);
+    left: 0;
+    box-shadow: 0 0 10px rgba(255,176,32,0.6);
+  }
+
+  /* ================= VIEWS ================= */
+  .view { display: none; padding: 16px; }
+  .view.active { display: block; }
+  .view.active.fade-in { animation: viewFadeIn .32s var(--ease); }
+  @keyframes viewFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .league-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .league-banner h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .league-banner .season {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table.standings { width: 100%; border-collapse: collapse; }
+  table.standings thead th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    text-align: center;
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.15);
+  }
+  table.standings thead th:first-child { text-align: center; padding-left: 8px; width: 32px; }
+  table.standings thead th:nth-child(2) { text-align: left; }
+  table.standings tbody td {
+    padding: 10px 6px;
+    text-align: center;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-secondary);
+  }
+  table.standings tbody tr:last-child td { border-bottom: none; }
+  table.standings tbody tr:hover { background: var(--card-hover); }
+  
+  .team-cell-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .team-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .team-cell img { flex-shrink: 0; object-fit: contain; }
+  .pts-cell {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14.5px;
+  }
+
+  /* MATCH CARDS */
+  .match-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .match-card:hover {
+    border-color: var(--accent);
+    background: var(--card-hover);
+  }
+  .match-time {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12.5px;
+    color: var(--text-tertiary);
+    width: 48px;
+    flex-shrink: 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .match-teams { flex: 1; min-width: 0; }
+  .match-team-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .match-team-row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .match-team-row .score { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 15px; width: 22px; text-align: center; color: var(--accent); }
+
+  /* OVERLAY & MATCH DETAILS MODAL SHEET */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,8,13,0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .28s ease;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    background: #111A29;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 22px 22px 0 0;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform .38s var(--ease);
+    padding-bottom: 30px;
+    border-top: 1px solid var(--border);
+    position: relative;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.8);
+  }
+  .overlay.open .sheet { transform: translateY(0); }
+  .sheet-handle { width: 40px; height: 4px; border-radius: 3px; background: var(--border); margin: 12px auto 6px; }
+  .sheet-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    z-index: 10;
+    transition: background 0.2s ease;
+  }
+  .sheet-close:hover { background: var(--red); color: #fff; }
+
+  /* MATCH CENTER CONTENT */
+  .mc-header { padding: 10px 20px 20px; text-align: center; }
+  .mc-league-title { font-size: 12px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .mc-teams { display: flex; align-items: center; justify-content: space-around; gap: 12px; }
+  .mc-team { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 110px; }
+  .mc-team img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4)); }
+  .mc-team-name { font-size: 14px; font-weight: 700; text-align: center; line-height: 1.2; }
+  .mc-score { font-family: 'Bebas Neue', sans-serif; font-size: 46px; display: flex; gap: 10px; align-items: center; color: var(--accent); }
+  .mc-status { font-size: 12px; font-weight: 600; color: var(--teal); background: var(--teal-soft); padding: 3px 10px; border-radius: 999px; margin-top: 6px; display: inline-block; }
+
+  /* CHRONOLOGY & STATS TABS IN MODAL */
+  .mc-subtabs { display: flex; border-bottom: 1px solid var(--border); margin: 0 20px 16px; }
+  .mc-subtab { flex: 1; background: none; border: none; color: var(--text-tertiary); padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+  .mc-subtab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .timeline-list { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+  .timeline-item { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .timeline-time { font-family: 'Oswald', sans-serif; font-weight: 700; color: var(--accent); min-width: 32px; text-align: right; }
+  .timeline-event { background: var(--card); border: 1px solid var(--border-soft); padding: 8px 12px; border-radius: 8px; flex: 1; display: flex; align-items: center; gap: 8px; }
+
+  .stats-list { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+  .stat-row { display: flex; flex-direction: column; gap: 4px; }
+  .stat-labels { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+  .stat-bar-bg { height: 6px; background: var(--card); border-radius: 3px; overflow: hidden; display: flex; }
+  .stat-bar-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- JONLI EFR LENTASI (TICKER) -->
+  <div class="ticker-bar">
+    <div class="ticker-wrap">
+      <div class="ticker-track" id="tickerTrack">
+        <!-- JS orqali to'ldiriladi -->
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="app-header-titles">
+      <h1><span class="mark">⚽</span> FUTBOL <span class="mark">UZ</span></h1>
+      <div class="sub">Ligalar, jonli natijalar va to'liq statistika portal</div>
+    </div>
+  </div>
+
+  <!-- SEARCH BOX -->
+  <div class="search-box-wrap">
+    <div class="search-input-container">
+      <input type="text" id="searchInput" placeholder="Jamoa, liga yoki futbolchini qidiring..." autocomplete="off">
+      <span class="search-icon">🔍</span>
+    </div>
+    <div class="search-dropdown" id="searchDropdown"></div>
+  </div>
+
+  <!-- FAVORITES & NOTIFICATIONS SLIDER SECTION -->
+  <div class="fav-slider-container" id="favSliderSection" style="display:none;">
+    <div class="slider-header">
+      <div class="slider-title">
+        <span>⭐ Sevimli va Bildirishnomali O'yinlar</span>
+      </div>
+    </div>
+    <div class="fav-slider" id="favSlider"></div>
+  </div>
+
+  <!-- LEAGUES SCROLL SELECTOR -->
+  <nav class="league-scroll" id="leagueScroll"></nav>
+
+  <!-- MAIN NAVIGATION TABS -->
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="table">Jadval</button>
+    <button class="tab-btn" data-tab="fixtures">O'yinlar</button>
+    <button class="tab-btn" data-tab="stats">Statistika</button>
+    <div class="tab-indicator" id="tabIndicator"></div>
+  </nav>
+
+  <!-- MAIN VIEWS CONTAINER -->
+  <main>
+    <section class="view active fade-in" id="view-table"></section>
+    <section class="view" id="view-fixtures"></section>
+    <section class="view" id="view-stats"></section>
+  </main>
+
+</div>
+
+<!-- MATCH CENTER / DETAILS MODAL -->
+<div class="overlay" id="mcOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-close" id="mcClose">✕</div>
+    <div id="mcContent"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+/* ================= GLOBAL STATE & API DATA ================= */
+const USER_ID = 1001;
+
+let USER_FAVS = ["Real Madrid", "Liverpool"];
+let USER_NOTIFS = ["Real Madrid"];
+let SEARCH_HISTORY = [
+  { query: "Real Madrid", type: "team" },
+  { query: "Kylian Mbappé", type: "player" },
+  { query: "EPL", type: "league" }
+];
+
+let LEAGUES = [
+  { id: "152", name: "APL", logo: "https://media.api-sports.io/football/leagues/39.png" },
+  { id: "302", name: "La Liga", logo: "https://media.api-sports.io/football/leagues/140.png" },
+  { id: "207", name: "Serie A", logo: "https://media.api-sports.io/football/leagues/135.png" },
+  { id: "175", name: "Bundesliga", logo: "https://media.api-sports.io/football/leagues/78.png" },
+  { id: "168", name: "Ligue 1", logo: "https://media.api-sports.io/football/leagues/61.png" },
+  { id: "2", name: "UEFA CL", logo: "https://media.api-sports.io/football/leagues/2.png" },
+  { id: "3", name: "UEFA EL", logo: "https://media.api-sports.io/football/leagues/3.png" }
+];
+
+let CURRENT_LEAGUE = "152";
+let CURRENT_TAB = "table";
+
+/* SVG ICONS FOR PREMIUM APPLE-STYLE ANIMATED BUTTONS */
+const STAR_OUTLINE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+const STAR_FILLED = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+const BELL_OUTLINE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
+const BELL_RINGING = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M2 8h2M20 8h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/* MOCK DATABASE STANDINGS DATA */
+let STANDINGS_DATA = {
+  "152": {
+    name: "Angliya Premyer Ligasi",
+    table: [
+      { rank: 1, team: "Liverpool", logo: "https://media.api-sports.io/football/teams/40.png", played: 28, win: 20, draw: 5, lose: 3, points: 65 },
+      { rank: 2, team: "Arsenal", logo: "https://media.api-sports.io/football/teams/42.png", played: 28, win: 18, draw: 7, lose: 3, points: 61 },
+      { rank: 3, team: "Man City", logo: "https://media.api-sports.io/football/teams/50.png", played: 28, win: 18, draw: 5, lose: 5, points: 59 },
+      { rank: 4, team: "Aston Villa", logo: "https://media.api-sports.io/football/teams/66.png", played: 28, win: 17, draw: 4, lose: 7, points: 55 },
+      { rank: 5, team: "Tottenham", logo: "https://media.api-sports.io/football/teams/47.png", played: 28, win: 16, draw: 5, lose: 7, points: 53 },
+      { rank: 6, team: "Man United", logo: "https://media.api-sports.io/football/teams/33.png", played: 28, win: 15, draw: 2, lose: 11, points: 47 },
+      { rank: 7, team: "Chelsea", logo: "https://media.api-sports.io/football/teams/49.png", played: 28, win: 13, draw: 6, lose: 9, points: 45 }
+    ]
+  },
+  "302": {
+    name: "Ispaniya La Liga",
+    table: [
+      { rank: 1, team: "Real Madrid", logo: "https://media.api-sports.io/football/teams/541.png", played: 28, win: 21, draw: 6, lose: 1, points: 69 },
+      { rank: 2, team: "Girona", logo: "https://media.api-sports.io/football/teams/547.png", played: 28, win: 19, draw: 5, lose: 4, points: 62 },
+      { rank: 3, team: "Barcelona", logo: "https://media.api-sports.io/football/teams/529.png", played: 28, win: 18, draw: 7, lose: 3, points: 61 },
+      { rank: 4, team: "Atletico Madrid", logo: "https://media.api-sports.io/football/teams/530.png", played: 28, win: 17, draw: 4, lose: 7, points: 55 }
+    ]
+  }
+};
+
+/* MOCK TICKER MATCHES (Dynamic Order: Live -> Finished -> Upcoming) */
+let TICKER_MATCHES = [
+  { id: "m1", type: "live", home_name: "Liverpool", away_name: "Man City", home_score: 2, away_score: 1, status: "68'" },
+  { id: "m2", type: "live", home_name: "Real Madrid", away_name: "Barcelona", home_score: 1, away_score: 1, status: "42'" },
+  { id: "m3", type: "past", home_name: "Arsenal", away_name: "Chelsea", home_score: 3, away_score: 1, status: "FT" },
+  { id: "m4", type: "past", home_name: "Inter", away_name: "AC Milan", home_score: 2, away_score: 0, status: "FT" },
+  { id: "m5", type: "past", home_name: "Bayern", away_name: "Dortmund", home_score: 4, away_score: 2, status: "FT" },
+  { id: "m6", type: "future", home_name: "PSG", away_name: "Marseille", home_score: null, away_score: null, time: "23:00" },
+  { id: "m7", type: "future", home_name: "Juventus", away_name: "Roma", home_score: null, away_score: null, time: "00:45" },
+  { id: "m8", type: "future", home_name: "Leverkusen", away_name: "RB Leipzig", home_score: null, away_score: null, time: "Ertaga" }
+];
+
+/* ================= INITIALIZATION ================= */
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>'\"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
+}
+
+function showLoading(message = "Ma'lumotlar yuklanmoqda...") {
+  const content = `<div class="league-banner"><h2>${escapeHtml(message)}</h2></div>`;
+  document.getElementById('view-table').innerHTML = content;
+  document.getElementById('view-fixtures').innerHTML = content;
+}
+
+function normalizeStanding(row) {
+  return {
+    rank: row.overall_league_position || row.league_position || '-',
+    team: row.team_name || 'Noma\'lum jamoa',
+    logo: row.team_badge || '',
+    played: row.overall_league_payed ?? row.overall_league_played ?? '-',
+    win: row.overall_league_W ?? '-',
+    draw: row.overall_league_D ?? '-',
+    lose: row.overall_league_L ?? '-',
+    points: row.overall_league_PTS ?? '-'
+  };
+}
+
+function normalizeFixture(match) {
+  const status = match.event_status ?? match.match_status ?? '';
+  const isLive = String(match.event_live ?? match.match_live) === '1' || /^\d+$/.test(String(status));
+  const isFinished = String(status).toLowerCase() === 'finished' || match.event_final_result === '1';
+  return {
+    id: String(match.event_key || match.match_id || `${match.match_date}-${match.match_hometeam_name}-${match.match_awayteam_name}`),
+    type: isLive ? 'live' : (isFinished ? 'past' : 'future'),
+    home_name: match.match_hometeam_name || 'Uy jamoasi',
+    away_name: match.match_awayteam_name || 'Mehmon jamoa',
+    home_score: match.match_hometeam_score === '' || match.match_hometeam_score == null ? null : match.match_hometeam_score,
+    away_score: match.match_awayteam_score === '' || match.match_awayteam_score == null ? null : match.match_awayteam_score,
+    status: status || (isFinished ? 'FT' : ''),
+    time: match.match_time || match.match_date || 'TBD',
+    league: match.league_name || 'Liga',
+    home_badge: match.team_home_badge || '',
+    away_badge: match.team_away_badge || ''
+  };
+}
+
+async function refreshLeagueData() {
+  showLoading();
+  const [standingsResult, fixturesResult] = await Promise.allSettled([
+    FootballApi.standings(CURRENT_LEAGUE),
+    FootballApi.fixtures(CURRENT_LEAGUE)
+  ]);
+
+  const league = LEAGUES.find(item => item.id === CURRENT_LEAGUE);
+  if (standingsResult.status === 'fulfilled') {
+    STANDINGS_DATA[CURRENT_LEAGUE] = {
+      name: league?.name || 'Turnir jadvali',
+      table: standingsResult.value.map(normalizeStanding)
+    };
+  } else {
+    STANDINGS_DATA[CURRENT_LEAGUE] = { name: league?.name || 'Turnir jadvali', table: [], error: standingsResult.reason.message };
+  }
+
+  TICKER_MATCHES = fixturesResult.status === 'fulfilled'
+    ? fixturesResult.value.map(normalizeFixture)
+    : [];
+
+  buildTicker();
+  renderFavSlider();
+  renderCurrentView();
+}
+
+async function boot() {
+  showLoading();
+  try {
+    const leagues = await FootballApi.leagues();
+    LEAGUES = leagues.map(league => ({
+      id: String(league.league_id),
+      name: league.league_name,
+      logo: ''
+    }));
+    if (!LEAGUES.some(league => league.id === CURRENT_LEAGUE)) CURRENT_LEAGUE = LEAGUES[0]?.id;
+    buildLeagueSelector();
+    await refreshLeagueData();
+  } catch (error) {
+    const message = error.message || "API bilan bog'lanib bo'lmadi.";
+    document.getElementById('view-table').innerHTML = `<div class="league-banner"><h2>Xatolik</h2><span class="season">${escapeHtml(message)}</span></div>`;
+  }
+  initSearch();
+  initTabSwitching();
+  initModalEvents();
+}
+
+/* ================= 1. TICKER LENTA ================= */
+function buildTicker() {
+  const track = document.getElementById("tickerTrack");
+  if (!TICKER_MATCHES.length) {
+    track.innerHTML = `<span class="ticker-item">Bu liga uchun yaqin o'yinlar topilmadi.</span>`;
+    return;
+  }
+  let itemsHtml = "";
+
+  TICKER_MATCHES.forEach(m => {
+    if (m.type === "live") {
+      itemsHtml += `
+        <span class="ticker-item" onclick="openMatchDetails('${m.id}')">
+          <span class="live-dot"></span>
+          <span class="ticker-team-btn">${escapeHtml(m.home_name)}</span>
+          <span class="ticker-score">${m.home_score} - ${m.away_score}</span>
+          <span class="ticker-team-btn">${escapeHtml(m.away_name)}</span>
+          <span style="color:var(--red); font-weight:700;">(${m.status})</span>
+        </span>`;
+    } else if (m.type === "past") {
+      itemsHtml += `
+        <span class="ticker-item" onclick="openMatchDetails('${m.id}')">
+          <span class="ticker-team-btn">${escapeHtml(m.home_name)}</span>
+          <b>${m.home_score} : ${m.away_score}</b>
+          <span class="ticker-team-btn">${escapeHtml(m.away_name)}</span>
+          <span style="color:var(--text-tertiary);">(${m.status})</span>
+        </span>`;
+    } else {
+      itemsHtml += `
+        <span class="ticker-item">
+          <span class="ticker-team-btn">${escapeHtml(m.home_name)}</span>
+          <span style="color:var(--text-tertiary); font-size:11px;">vs</span>
+          <span class="ticker-team-btn">${escapeHtml(m.away_name)}</span>
+          <span style="color:var(--accent); font-weight:600;">(${m.time})</span>
+        </span>`;
+    }
+  });
+
+  // Seamless looping setup
+  track.innerHTML = itemsHtml + itemsHtml;
+}
+
+/* ================= 2. SEARCH & DYNAMIC DROPDOWN ================= */
+function initSearch() {
+  const input = document.getElementById("searchInput");
+  const dropdown = document.getElementById("searchDropdown");
+
+  input.addEventListener("focus", () => {
+    if (!input.value.trim()) showSearchHistory();
+  });
+
+  input.addEventListener("input", () => {
+    const val = input.value.trim().toLowerCase();
+    if (!val) { showSearchHistory(); return; }
+
+    const mockDatabase = [
+      { name: "Real Madrid", type: "Jamoa", img: "https://media.api-sports.io/football/teams/541.png" },
+      { name: "Liverpool", type: "Jamoa", img: "https://media.api-sports.io/football/teams/40.png" },
+      { name: "Barcelona", type: "Jamoa", img: "https://media.api-sports.io/football/teams/529.png" },
+      { name: "Kylian Mbappé", type: "Futbolchi", img: "https://media.api-sports.io/football/players/278.png" },
+      { name: "Jude Bellingham", type: "Futbolchi", img: "https://media.api-sports.io/football/players/152982.png" },
+      { name: "Angliya Premyer Ligasi", type: "Liga", img: "https://media.api-sports.io/football/leagues/39.png" },
+      { name: "UEFA Champions League", type: "Liga", img: "https://media.api-sports.io/football/leagues/2.png" }
+    ];
+
+    const filtered = mockDatabase.filter(i => i.name.toLowerCase().includes(val));
+
+    if (filtered.length > 0) {
+      dropdown.innerHTML = filtered.map(item => `
+        <div class="search-item" onclick="selectSearchResult('${item.name}', '${item.type}')">
+          <div class="search-item-left">
+            <img src="${item.img}" width="22" height="22" style="border-radius:50%; object-fit:cover;">
+            <span style="font-weight:600;">${item.name}</span>
+          </div>
+          <span class="search-badge">${item.type}</span>
+        </div>
+      `).join("");
+      dropdown.classList.add("active");
+    } else {
+      dropdown.innerHTML = `<div class="search-item" style="color:var(--text-tertiary);">Natija topilmadi</div>`;
+      dropdown.classList.add("active");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-box-wrap")) dropdown.classList.remove("active");
+  });
+}
+
+function showSearchHistory() {
+  const dropdown = document.getElementById("searchDropdown");
+  if (SEARCH_HISTORY.length === 0) { dropdown.classList.remove("active"); return; }
+
+  dropdown.innerHTML = `
+    <div style="padding:8px 14px 4px; font-size:10px; color:var(--text-tertiary); font-weight:700; text-transform:uppercase;">Oxirgi qidiruvlar</div>
+    ${SEARCH_HISTORY.map(h => `
+      <div class="search-item" onclick="selectSearchResult('${h.query}', '${h.type}')">
+        <div class="search-item-left">
+          <span class="history-icon">🕒</span>
+          <span>${h.query}</span>
+        </div>
+        <span class="search-badge">${h.type}</span>
+      </div>
+    `).join("")}
+  `;
+  dropdown.classList.add("active");
+}
+
+function selectSearchResult(query, type) {
+  document.getElementById("searchInput").value = query;
+  document.getElementById("searchDropdown").classList.remove("active");
+
+  if (!SEARCH_HISTORY.some(h => h.query === query)) {
+    SEARCH_HISTORY.unshift({ query, type });
+    if (SEARCH_HISTORY.length > 5) SEARCH_HISTORY.pop();
+  }
+
+  // Dynamic league reordering based on search interaction
+  if (type === "Jamoa" || type === "Liga") {
+    reorderLeaguesDynamic(query);
+  }
+
+  openTeamProfile(query);
+}
+
+function reorderLeaguesDynamic(keyword) {
+  // UEFA CL & EL start at the bottom unless interacted
+  const uefa = LEAGUES.filter(l => l.name.includes("UEFA"));
+  const nonUefa = LEAGUES.filter(l => !l.name.includes("UEFA"));
+
+  if (keyword.includes("Real") || keyword.includes("Barcelona") || keyword.includes("La Liga")) {
+    const laLigaIndex = nonUefa.findIndex(l => l.id === "302");
+    if (laLigaIndex > -1) {
+      const [laLiga] = nonUefa.splice(laLigaIndex, 1);
+      nonUefa.unshift(laLiga);
+    }
+  }
+  LEAGUES = [...nonUefa, ...uefa];
+  buildLeagueSelector();
+}
+
+/* ================= 3. FAVORITES & NOTIFICATION TOGGLES ================= */
+function toggleFav(teamName, btnEl) {
+  const isFav = USER_FAVS.includes(teamName);
+  btnEl.classList.add("anim-star");
+
+  if (isFav) {
+    USER_FAVS = USER_FAVS.filter(t => t !== teamName);
+    btnEl.classList.remove("active");
+    btnEl.innerHTML = STAR_OUTLINE;
+  } else {
+    USER_FAVS.push(teamName);
+    btnEl.classList.add("active");
+    btnEl.innerHTML = STAR_FILLED;
+  }
+
+  setTimeout(() => btnEl.classList.remove("anim-star"), 500);
+  renderFavSlider();
+}
+
+function toggleNotif(teamName, btnEl) {
+  const isNotif = USER_NOTIFS.includes(teamName);
+  btnEl.classList.add("anim-bell");
+
+  if (isNotif) {
+    USER_NOTIFS = USER_NOTIFS.filter(t => t !== teamName);
+    btnEl.classList.remove("active");
+    btnEl.innerHTML = BELL_OUTLINE;
+  } else {
+    USER_NOTIFS.push(teamName);
+    btnEl.classList.add("active");
+    btnEl.innerHTML = BELL_RINGING;
+  }
+
+  setTimeout(() => btnEl.classList.remove("anim-bell"), 520);
+  renderFavSlider();
+}
+
+/* ================= 4. FAVORITES HORIZONTAL SLIDER ================= */
+function renderFavSlider() {
+  const sec = document.getElementById("favSliderSection");
+  const container = document.getElementById("favSlider");
+
+  if (USER_FAVS.length === 0 && USER_NOTIFS.length === 0) {
+    sec.style.display = "none";
+    return;
+  }
+
+  sec.style.display = "block";
+
+  // Filter matches involving user favorites
+  const favMatches = TICKER_MATCHES.filter(m => USER_FAVS.includes(m.home_name) || USER_FAVS.includes(m.away_name));
+
+  if (favMatches.length === 0) {
+    container.innerHTML = `
+      <div style="font-size:12px; color:var(--text-tertiary); padding:10px;">
+        Sevimli jamoalaringiz uchun yaqin orada o'yinlar belgilanmagan.
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = favMatches.map(m => `
+    <div class="fav-card" onclick="openMatchDetails('${m.id}')">
+      <div class="fav-card-header">
+        <span>Premyer Liga / La Liga</span>
+        <span style="color:${m.type==='live'?'var(--red)':'var(--accent)'}; font-weight:700;">
+          ${m.type === 'live' ? '● JONLI (' + m.status + ')' : (m.status === 'FT' ? 'Yakunlandi' : m.time)}
+        </span>
+      </div>
+      <div class="fav-card-teams">
+        <div class="fav-team-row">
+          <div class="fav-team-info">
+            <span>${m.home_name}</span>
+          </div>
+          <span style="color:var(--accent);">${m.home_score !== null ? m.home_score : '-'}</span>
+        </div>
+        <div class="fav-team-row">
+          <div class="fav-team-info">
+            <span>${m.away_name}</span>
+          </div>
+          <span style="color:var(--accent);">${m.away_score !== null ? m.away_score : '-'}</span>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ================= 5. LEAGUES & STANDINGS TABLE ================= */
+function buildLeagueSelector() {
+  const wrap = document.getElementById("leagueScroll");
+  wrap.innerHTML = LEAGUES.map(lg => `
+    <div class="league-chip ${lg.id === CURRENT_LEAGUE ? 'active' : ''}" onclick="changeLeague('${lg.id}')">
+      <img src="${lg.logo}" width="18" height="18" onerror="this.style.display='none'">
+      <span>${lg.name}</span>
+    </div>
+  `).join("");
+}
+
+async function changeLeague(id) {
+  CURRENT_LEAGUE = id;
+  buildLeagueSelector();
+  await refreshLeagueData();
+}
+
+function renderCurrentView() {
+  const viewTable = document.getElementById("view-table");
+  const viewFixtures = document.getElementById("view-fixtures");
+  const viewStats = document.getElementById("view-stats");
+
+  if (CURRENT_TAB === "table") {
+    const data = STANDINGS_DATA[CURRENT_LEAGUE] || STANDINGS_DATA["152"];
+
+    if (data.error || !data.table.length) {
+      viewTable.innerHTML = `<div class="league-banner"><h2>${escapeHtml(data.name)}</h2><span class="season">${escapeHtml(data.error || "Jadval topilmadi")}</span></div>`;
+      return;
+    }
+
+    let rowsHtml = data.table.map(row => {
+      const isFav = USER_FAVS.includes(row.team);
+      const isNotif = USER_NOTIFS.includes(row.team);
+
+      return `
+        <tr>
+          <td><b>${row.rank}</b></td>
+          <td>
+            <div class="team-cell-wrap">
+              <div class="team-cell" onclick="openTeamProfile('${row.team}')">
+                <img src="${escapeHtml(row.logo)}" width="22" height="22" onerror="this.style.display='none'">
+                <span>${escapeHtml(row.team)}</span>
+              </div>
+              <div style="display:flex; gap:2px;">
+                <button class="action-btn star ${isFav ? 'active' : ''}" onclick="toggleFav('${row.team}', this)">
+                  ${isFav ? STAR_FILLED : STAR_OUTLINE}
+                </button>
+                <button class="action-btn bell ${isNotif ? 'active' : ''}" onclick="toggleNotif('${row.team}', this)">
+                  ${isNotif ? BELL_RINGING : BELL_OUTLINE}
+                </button>
+              </div>
+            </div>
+          </td>
+          <td>${row.played}</td>
+          <td>${row.win}</td>
+          <td>${row.draw}</td>
+          <td>${row.lose}</td>
+          <td class="pts-cell">${row.points}</td>
+        </tr>
+      `;
+    }).join("");
+
+    viewTable.innerHTML = `
+      <div class="league-banner">
+        <h2>${data.name}</h2>
+        <span class="season">2025/2026 MAVSUM</span>
+      </div>
+      <div class="table-wrap">
+        <table class="standings">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jamoa</th>
+              <th>O'</th>
+              <th>G'</th>
+              <th>D</th>
+              <th>M</th>
+              <th>O</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else if (CURRENT_TAB === "fixtures") {
+    viewFixtures.innerHTML = `
+      <div class="league-banner">
+        <h2>Navbatdagi va O'tgan Uchrashuvlar</h2>
+      </div>
+      ${TICKER_MATCHES.length ? TICKER_MATCHES.map(m => `
+        <div class="match-card" onclick="openMatchDetails('${m.id}')">
+          <div class="match-time">
+            <span style="font-weight:700; color:${m.type==='live'?'var(--red)':'var(--text-primary)'}">${m.type==='live'?'● JONLI':(m.time||'FT')}</span>
+            <span style="font-size:10px;">${m.status}</span>
+          </div>
+          <div class="match-teams">
+            <div class="match-team-row">
+              <span class="name">${escapeHtml(m.home_name)}</span>
+              <span class="score">${m.home_score !== null ? m.home_score : '-'}</span>
+            </div>
+            <div class="match-team-row">
+              <span class="name">${escapeHtml(m.away_name)}</span>
+              <span class="score">${m.away_score !== null ? m.away_score : '-'}</span>
+            </div>
+          </div>
+        </div>
+      `).join("") : `<div class="league-banner"><span class="season">Yaqin o'yinlar topilmadi.</span></div>`}
+    `;
+  } else if (CURRENT_TAB === "stats") {
+    viewStats.innerHTML = `
+      <div class="league-banner"><h2>Statistika</h2><span class="season">Bu API endpointida to'purarlar statistikasi yo'q. Soxta ma'lumot ko'rsatilmaydi.</span></div>
+    `;
+    return;
+    viewStats.innerHTML = `
+      <div class="league-banner"><h2>To'purarlar va Assistlar</h2></div>
+      <div class="table-wrap" style="padding:16px;">
+        <div style="font-size:14px; font-weight:700; margin-bottom:12px; color:var(--accent);">⚽ Eng yaxshi to'purarlar</div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border-soft);">
+          <span>1. Erling Haaland (Man City)</span>
+          <b>22 gol</b>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border-soft);">
+          <span>2. Mohamed Salah (Liverpool)</span>
+          <b>19 gol</b>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; padding:8px 0;">
+          <span>3. Ollie Watkins (Aston Villa)</span>
+          <b>16 gol</b>
+        </div>
+      </div>
+    `;
+  }
+}
+
+/* ================= 6. TABS SWITCHING LOGIC ================= */
+function initTabSwitching() {
+  const tabs = document.querySelectorAll(".tab-btn");
+  const indicator = document.getElementById("tabIndicator");
+
+  function updateIndicator(btn) {
+    indicator.style.width = `${btn.offsetWidth}px`;
+    indicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+  }
+
+  updateIndicator(document.querySelector(".tab-btn.active"));
+
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabs.forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      updateIndicator(btn);
+
+      CURRENT_TAB = btn.getAttribute("data-tab");
+
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active", "fade-in"));
+      const targetView = document.getElementById(`view-${CURRENT_TAB}`);
+      targetView.classList.add("active", "fade-in");
+
+      renderCurrentView();
+    });
+  });
+}
+
+/* ================= 7. MATCH CENTER MODAL & CHRONOLOGY ================= */
+function openMatchDetails(matchId) {
+  const match = TICKER_MATCHES.find(m => m.id === matchId) || TICKER_MATCHES[0];
+  const overlay = document.getElementById("mcOverlay");
+  const content = document.getElementById("mcContent");
+
+  if (!match) return;
+  content.innerHTML = `
+    <div class="mc-header">
+      <div class="mc-league-title">${escapeHtml(match.league)}</div>
+      <div class="mc-teams">
+        <div class="mc-team"><img src="${escapeHtml(match.home_badge)}" alt=""><div class="mc-team-name">${escapeHtml(match.home_name)}</div></div>
+        <div style="display:flex; flex-direction:column; align-items:center;">
+          <div class="mc-score"><span>${match.home_score ?? '-'}</span><span>:</span><span>${match.away_score ?? '-'}</span></div>
+          <div class="mc-status">${escapeHtml(match.type === 'live' ? `JONLI ${match.status}` : (match.status || match.time))}</div>
+        </div>
+        <div class="mc-team"><img src="${escapeHtml(match.away_badge)}" alt=""><div class="mc-team-name">${escapeHtml(match.away_name)}</div></div>
+      </div>
+    </div>
+    <div class="timeline-list"><div class="timeline-item"><div class="timeline-event">Ushbu API faqat o'yin natijasi va jadvalini taqdim etadi. Hodisalar hamda xG ma'lumotlari berilmagan.</div></div></div>
+  `;
+  overlay.classList.add("open");
+  return;
+
+  content.innerHTML = `
+    <div class="mc-header">
+      <div class="mc-league-title">Angliya Premyer Ligasi • 28-Tur</div>
+      <div class="mc-teams">
+        <div class="mc-team">
+          <img src="https://media.api-sports.io/football/teams/40.png" alt="Home">
+          <div class="mc-team-name">${match.home_name}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center;">
+          <div class="mc-score">
+            <span>${match.home_score !== null ? match.home_score : 0}</span>
+            <span>:</span>
+            <span>${match.away_score !== null ? match.away_score : 0}</span>
+          </div>
+          <div class="mc-status">${match.type === 'live' ? 'JONLI ' + match.status : 'Yakunlangan'}</div>
+        </div>
+        <div class="mc-team">
+          <img src="https://media.api-sports.io/football/teams/50.png" alt="Away">
+          <div class="mc-team-name">${match.away_name}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mc-subtabs">
+      <button class="mc-subtab active" onclick="switchMcSubtab('chronology')">Xronologiya</button>
+      <button class="mc-subtab" onclick="switchMcSubtab('stats')">Statistika (xG)</button>
+    </div>
+
+    <div id="mcSubtabContent">
+      <div class="timeline-list">
+        <div class="timeline-item">
+          <div class="timeline-time">23'</div>
+          <div class="timeline-event">⚽ <b>Mohamed Salah</b> (Gol, Uzatuvchi: Mac Allister)</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">41'</div>
+          <div class="timeline-event">🟨 <b>Rodri</b> (Sariq kartochka, Qo'pol o'yin)</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">58'</div>
+          <div class="timeline-event">⚽ <b>Kevin De Bruyne</b> (Gol, Jarima zarbasi)</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">67'</div>
+          <div class="timeline-event">⚽ <b>Darwin Nuñez</b> (Gol, Bosh bilan zarba)</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  overlay.classList.add("open");
+}
+
+function switchMcSubtab(tabName) {
+  const container = document.getElementById("mcSubtabContent");
+  document.querySelectorAll(".mc-subtab").forEach(t => t.classList.remove("active"));
+  event.target.classList.add("active");
+
+  if (tabName === 'chronology') {
+    container.innerHTML = `
+      <div class="timeline-list">
+        <div class="timeline-item">
+          <div class="timeline-time">23'</div>
+          <div class="timeline-event">⚽ <b>Mohamed Salah</b> (Gol, Uzatuvchi: Mac Allister)</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">41'</div>
+          <div class="timeline-event">🟨 <b>Rodri</b> (Sariq kartochka)</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">67'</div>
+          <div class="timeline-event">⚽ <b>Darwin Nuñez</b> (Gol)</div>
+        </div>
+      </div>`;
+  } else {
+    container.innerHTML = `
+      <div class="stats-list">
+        <div class="stat-row">
+          <div class="stat-labels"><span>2.14</span><span>Kutilgan gollar (xG)</span><span>1.45</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 60%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-labels"><span>58%</span><span>To'p nazorati</span><span>42%</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 58%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-labels"><span>14</span><span>Zarbalar</span><span>9</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 62%;"></div></div>
+        </div>
+      </div>`;
+  }
+}
+
+function openTeamProfile(teamName) {
+  alert(`${teamName} jamoasining to'liq profili va tarkibi sahifasiga o'tilmoqda...`);
+}
+
+function initModalEvents() {
+  const overlay = document.getElementById("mcOverlay");
+  const closeBtn = document.getElementById("mcClose");
+
+  closeBtn.addEventListener("click", () => overlay.classList.remove("open"));
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) overlay.classList.remove("open");
+  });
+}
+
+// Start application
+boot();
+</script>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
+</body>
+</html>
